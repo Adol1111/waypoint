@@ -1,174 +1,92 @@
-<div align="center">
-
 # Waypoint Skills
 
-**Human-readable Feature planning for work that moves across people and agents**
+[中文](README_CN.md) · [Architecture](ARCHITECTURE.md) · [Installation](#installation)
 
-[中文](README_CN.md) · [Architecture](ARCHITECTURE.md) · [Skills](#waypoint-skills) · [Installation](#installation)
+Waypoint helps you define a goal, split it into independently verifiable Features and check delivery against evidence. The executor chooses the implementation. Every skill works independently.
 
-</div>
+## Default path in 1.0
 
-Waypoint adds durable Milestone, Feature, Task, ownership, and tracking contracts around Matt Pocock's clarification, implementation, review, and handoff skills. It is designed for Codex planning followed by implementation in another Codex window, OpenCode, Pi, DeepSeek, or a human collaborator.
+```mermaid
+flowchart TD
+    A[User request] --> B[Key doubts about the goal or solution?]
+    B -->|Yes| C[product-discovery]
+    C -->|Worth pursuing| D[goal-planning]
+    C -->|Not worth building| Z[Stop or change direction]
+    B -->|No| D
 
-> [!IMPORTANT]
-> Planning and execution are separate permissions. Confirming discussion, a specification, design, Task graph, or plan never authorizes implementation. Automatic tool approval changes tool mechanics, not delivery scope.
+    D --> E[feature-spec]
+    E --> F[implement]
+    F --> G[feature-close]
 
-## Collaboration model
+    G -->|Implementation falls short| F
+    G -->|Spec needs revision| E
+    G -->|Assumption disproved| C
+    G -->|Accepted| H[Overall goal achieved?]
 
-```text
-Requirement pool
-  └── Shared Milestone
-      └── Feature — one stable owner
-          └── Task — one assignee, optional executor
+    H -->|Next Feature| E
+    H -->|Replan| D
+    H -->|Yes| I[Done]
+
+    classDef step fill:#00294d,stroke:#24445e,color:#99d1ff,rx:16,ry:16
+    classDef decision fill:#00101c,stroke:#18527e,color:#99d1ff,stroke-dasharray:4 3,rx:16,ry:16
+    class A,C,D,E,F,G,I,Z step
+    class B,H decision
 ```
 
-- A shared Milestone is a normally frozen batch of owned Features, not a serial task queue or Git branch.
-- A Feature is the complete behavior and final-acceptance boundary.
-- A small Feature may be implemented directly. Create child Tasks when work is too large for one safe fresh context or needs independent delivery boundaries across collaborators, windows, harnesses, or sessions.
-- Tasks stay under their Feature and carry independent ownership, Acceptance, contracts, blockers, verification, branch, and MR.
-- Git integrates at the smallest safe Feature or Task boundary; Milestone completion never delays push or merge.
+1. Use [`goal-planning`](skills/waypoints/goal-planning/SKILL.md) to identify the problem and how to recognize success before choosing Features. Detail only the current one. A precise bug and regression condition can already define one Feature.
+2. Use [`feature-spec`](skills/waypoints/feature-spec/SKILL.md) to agree on outcome, scope, acceptance gates and sufficient evidence. Reuse the request or an existing issue when adequate.
+3. Give the whole Feature to [Matt Pocock's](https://github.com/mattpocock/skills) `implement` with `tdd` and `code-review`, or use another authorized executor. Respect host invocation restrictions and project commit rules.
+4. Use [`feature-close`](skills/waypoints/feature-close/SKILL.md) to verify each gate. During authorized delivery, repair failures and recheck affected gates and regressions. Keep missing evidence pending and revisit the promise when the contract falls short. After acceptance, check the original goal before continuing, replanning or stopping.
 
-## Waypoint skills
+For example, a team wants faster human review without more critical misses. Samples can show that ordinary imports require no action and binding changes stay visible. Proving the speedup requires comparable human review times and missed-issue records. If this delivery only promises a trial version, the speedup stays open at goal level.
 
-| Skill | Use it to |
-| --- | --- |
-| [`domain-context`](skills/waypoints/domain-context/SKILL.md) | Preserve durable terminology and qualifying ADRs |
-| [`milestone-planning`](skills/waypoints/milestone-planning/SKILL.md) | Select or replan a shared, owned Feature batch and its dependency DAG |
-| [`feature-spec`](skills/waypoints/feature-spec/SKILL.md) | Capture one Feature's observable behavior without prescribing implementation |
-| [`technical-design`](skills/waypoints/technical-design/SKILL.md) | Decide review-critical technical choices and express material schemas, states, and interactions concretely |
-| [`task-planning`](skills/waypoints/task-planning/SKILL.md) | Adapt a Feature into a user-confirmed graph of independent child Tasks |
-| [`implementation-plan`](skills/waypoints/implementation-plan/SKILL.md) | Make one Feature or Task's risky internal execution strategy durable |
-| [`feature-close`](skills/waypoints/feature-close/SKILL.md) | Audit Acceptance and safely close a completed Feature |
-| [`local-work-tracker`](skills/setup/local-work-tracker/SKILL.md) | Explicitly initialize or update local tracking when no external tracker exists |
-| [`docs-workflow-bootstrap`](skills/setup/docs-workflow-bootstrap/SKILL.md) | Explicitly scaffold the optional Feature-centered docs convention |
-| [`waypoint-workflow`](skills/workflows/waypoint-workflow/SKILL.md) | Read evidence, recommend exactly one next skill, and stop |
+### When do I need a Milestone?
 
-Every skill remains independently useful. The workflow is only a read-only navigator and never invokes its recommendation.
+Start with **Goal → Feature**, even when people work in parallel. Invoke `milestone-planning` explicitly when the team needs a shared decision on scope, owners and dependencies.
 
-Example invocations:
+| Question | Skill | Example request |
+| --- | --- | --- |
+| What counts as success and which Features will get us there? | `goal-planning` | Help new engineers diagnose production errors independently. Define success before choosing Features. |
+| Which Features ship together and who owns them? | [`milestone-planning`](skills/waypoints/milestone-planning/SKILL.md) | Select this release from existing Features and identify owners and blockers. |
 
-```text
-Use $milestone-planning to select the next shared Feature batch and owners.
-Use $feature-spec to record this Feature's agreed behavior.
-Use $task-planning to split this Feature across collaborators and stop before assignment.
-Use $local-work-tracker to initialize local tracking because this repository has no external tracker.
-Use $waypoint-workflow to recommend one next skill without doing its work.
-Use $feature-close after implementation to verify Acceptance before merge and cleanup.
-```
-
-## Tracking and human-readable docs
-
-Operational state has one authority:
-
-- use the configured external tracker when one exists;
-- otherwise invoke `local-work-tracker` manually;
-- do not maintain both as competing live state.
-
-The local fallback stops at Feature ownership and target resolution. Task plans and child Task contracts remain under the Feature, but local tracking does not create a second Task status or assignment store. A Feature-owned document may keep a static linked Task list; live Task state belongs there or in the configured external tracker.
-
-The optional Milestone-grouped fallback layout is:
-
-```text
-docs/work/
-├── index.md
-├── requirements.md
-├── completed.md
-└── milestones/<milestone>/
-    ├── milestone.md
-    └── features/<feature>/
-        ├── feature.md
-        ├── spec.md
-        ├── design.md
-        ├── task-plan.md
-        ├── plan.md
-        └── tasks/<task>/
-            ├── task.md
-            └── plan.md
-```
-
-Without Milestones, use the same Feature contents under `docs/work/features/<feature>/`. The user chooses the convention; Waypoint never creates a Milestone only to obtain a directory.
-
-Only `feature.md` is the normal Feature entry point. A split Feature requires one shared spec; design, Task plan, and execution plan remain threshold-driven.
-
-After implementation, invoke `feature-close` to actively compare every applicable Task, Feature, and Milestone Acceptance requirement with the current implementation and verification/integration evidence, whether checked or unchecked. It runs available checks to fill evidence gaps, marks proven items `[x]`, clears unsupported marks with reasons, and reports each item's evidence and remaining blockers. Once pre-integration checks pass, it asks you to choose an applicable next action: merge the exact branch or PR/MR, publish a PR/MR, or keep the work for later. Items that depend on integration remain unchecked until verified afterward. After verified integration it asks about cleanup, preserving separate confirmation for a specific merge, branch/worktree deletion, or discard.
-
-The global lifecycle is `requirements.md` → active Feature → `completed.md`. Materializing a complete candidate removes it from the active requirement pool; partial selection rewrites only the remainder. Feature IDs stay globally unique. Their documents are grouped under Milestones when the user adopts Milestones and stay flat otherwise. Completed Feature directories stay in place, while `completed.md` lists date, link, and an optional one-line outcome newest-first without grouping.
-
-`local-work-tracker` creates committed `.waypoint/config.yaml`, ignored `.waypoint/local.yaml`, and committed Feature owner records. It includes a dependency-free script for identity, owner-filtered Feature discovery, revision-checked Feature transitions, validation, and active/completed views. Other Waypoint skills read `.waypoint/local.yaml` directly when they need the current actor; if no durable owner, explicit identity, or valid local actor resolves ownership, they ask instead of guessing from Git or execution metadata. Because Git cannot provide strong claims across unsynchronized machines, the local fallback uses one coordinator as its writer.
-
-Identity does not imply a target. A target-specific skill first uses an exact Feature or Task named by the request; otherwise it filters active Features by owner from `.waypoint/local.yaml`. It continues only when exactly one Feature remains and asks when the result is empty or ambiguous. Once the Feature is selected, Task detail comes from its Feature-owned artifact or external tracker. It never selects another actor's work just because it is ready, first, recent, or branch-adjacent.
-
-## Reuse from Matt Pocock
-
-Waypoint deliberately uses [mattpocock/skills](https://github.com/mattpocock/skills) rather than copying general-purpose protocols:
-
-| Matt skill | Responsibility |
-| --- | --- |
-| `grilling` | Resolve intent before planning |
-| `to-tickets` | Source tracer-bullet and Task-DAG methodology adapted by `task-planning` |
-| `implement` | Implement one explicitly assigned, implementation-ready Feature or Task |
-| `tdd` | Test-first execution |
-| `code-review` | Independent implementation review |
-| `handoff` | Cross-window or cross-harness transfer without copying durable docs |
-| `codebase-design` | Module and seam reasoning |
-| `research` | External research |
-
-Waypoint keeps its own Feature spec because Matt's spec combines implementation and testing decisions and assumes tracker publication. Waypoint keeps `task-planning` only for Feature nesting, ownership contracts, tracker-neutral IDs, repo-local handoffs, and assignment boundaries.
-
-## Git and authorization
-
-- Use a short-lived Feature branch for an unsplit Feature and independent Task branches for a split Feature.
-- Executors may commit, push, create or update an MR, verify, and respond to review.
-- Merge safe Tasks to `main` early. Use a temporary integration branch only when independent merge cannot keep the target correct.
-- A Task is completed only after Acceptance, verification, review, and safe integration.
-- Merging a specific MR, deleting a branch/worktree, and discarding work each require separate target-specific confirmation.
-- `ok`, `continue`, shared-understanding confirmation, planning approval, `ready`, and automatic tool approval do not authorize implementation or merge.
+A Goal can span Milestones, and a Milestone can include Features from several Goals. [See the collaboration diagram](ARCHITECTURE.md#goals-and-milestones).
 
 ## Installation
 
-List available Waypoint skills:
+Use this set after the 1.0 release. For a local trial from the repository root, replace `Adol1111/waypoint` with `.` in the Waypoint commands.
 
 ```bash
 npx skills add Adol1111/waypoint --list
-```
-
-Install the core planning set:
-
-```bash
 npx skills add Adol1111/waypoint \
-  --skill milestone-planning \
-  --skill feature-spec \
-  --skill technical-design \
-  --skill task-planning \
-  --skill implementation-plan
-
-npx skills add Adol1111/waypoint --skill feature-close
+  --skill goal-planning --skill feature-spec --skill feature-close
+npx skills add mattpocock/skills --skill implement --skill tdd --skill code-review
 ```
 
-Add optional navigation, context, docs, or local tracking individually:
+## Optional skills
+
+Try [`product-discovery`](skills/waypoints/product-discovery/SKILL.md) when a reference product masks an unclear need, repeated changes leave the same difficulty, or someone asks whether the idea merits investment. Compare the baseline with simpler options, including stopping. Skip discovery for validated decisions and precise fixes.
+
+Invoke [`waypoint-workflow`](skills/workflows/waypoint-workflow/SKILL.md) explicitly. Asking for directions gets one read-only recommendation. Requesting delivery runs the loop within the authorized scope. Discussion and planning alone grant no coding permission. Ordinary audits skip Git prompts. Confirm each merge, branch or worktree deletion and discard separately with exact targets.
 
 ```bash
+npx skills add Adol1111/waypoint --skill product-discovery
 npx skills add Adol1111/waypoint --skill waypoint-workflow
-npx skills add Adol1111/waypoint --skill domain-context
-npx skills add Adol1111/waypoint --skill docs-workflow-bootstrap
-npx skills add Adol1111/waypoint --skill local-work-tracker
 ```
 
-Install Matt skills separately:
+Example requests
 
-```bash
-npx skills add mattpocock/skills \
-  --skill grilling \
-  --skill to-tickets \
-  --skill implement \
-  --skill tdd \
-  --skill code-review \
-  --skill handoff \
-  --skill codebase-design \
-  --skill research
-```
+- “Use $goal-planning to break down the goal of helping new engineers diagnose production errors. Plan only.”
+- “Use $waypoint-workflow to implement and verify the existing spec. Keep the branch.”
+- “Use $feature-close for a read-only audit and identify missing evidence.”
 
-The [`skills` CLI](https://github.com/vercel-labs/skills) supports Codex, Claude Code, Cursor, and other Agent Skills-compatible tools.
+## Upgrade from 0.x
+
+Refresh the active project or global copies, preserving local customizations. Keep existing Features, Tasks, owners and acceptance commitments in place. Solo work needs no identity setup or new documents. For shared work, use the named target or the current actor's unique matching Feature. Never infer ownership from the branch.
+
+- Explicitly invoke [`milestone-planning`](skills/waypoints/milestone-planning/SKILL.md) and [`task-planning`](skills/waypoints/task-planning/SKILL.md) for team scheduling and handoffs, or [`technical-design`](skills/waypoints/technical-design/SKILL.md) and [`implementation-plan`](skills/waypoints/implementation-plan/SKILL.md) for separate review of technical choices or recovery strategy.
+- Use [`domain-context`](skills/waypoints/domain-context/SKILL.md) for terms and architecture decisions. Matt's `handoff` can transfer assumptions, failed attempts, missing evidence and links to the original records.
+- Request [`docs-workflow-bootstrap`](skills/setup/docs-workflow-bootstrap/SKILL.md) only when a scaffold helps. Optional layouts include `docs/work/features/<feature>/` and `docs/work/milestones/<milestone>/features/<feature>/`. Keep a single authoritative acceptance checklist.
+- Keep an existing external tracker. Otherwise optionally invoke [`local-work-tracker`](skills/setup/local-work-tracker/SKILL.md) for Feature ownership and lifecycle. Task status stays in its original authority. See [collaboration details](ARCHITECTURE.md).
 
 ## Migration from the previous catalog
 

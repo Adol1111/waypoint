@@ -1,39 +1,15 @@
-# Feature Spec Template
+# <Feature>
 
-Use the smallest subset that lets a reviewer and every child Task work without chat history.
+## Outcome
 
-```md
-# <Feature> Specification
-
-Feature: <stable Feature ID and link>
-
-## Intent
-
-<Problem or motivation, desired outcome, actors, and why it matters.>
+<Who or what benefits, observable change and contribution to the goal.>
 
 ## Scope
 
-- <Required behavior>
+<Boundary, required constraints and any outcome that remains to be verified separately.>
 
-## Non-goals
+## Acceptance
 
-- <Tempting adjacent behavior that is excluded>
+- [ ] <Scenario and observable pass condition, including a material counterexample when useful.> Evidence required — <sufficient observation, comparison or check>.
 
-## Behavioral contract
-
-- <Observable input, output, rule, or state transition>
-
-## Representative scenarios
-
-- <Compact success, failure, or edge case that clarifies a material decision>
-
-## Error and compatibility requirements
-
-<Only externally observable failure or compatibility behavior.>
-
-## Constraints
-
-<Externally imposed constraint only when it limits an acceptable solution.>
-```
-
-When `feature.md` exists, keep canonical Acceptance there. Otherwise add a compact `Acceptance` section here. Omit unused sections and do not add implementation decisions, internal interfaces, schema, algorithms, Task decomposition, file paths, or an exhaustive user-story inventory.
+If another record owns Acceptance, replace this section with its link and edit the gates there.

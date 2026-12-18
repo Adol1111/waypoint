@@ -1,6 +1,6 @@
 ---
 name: implementation-plan
-description: Create or revise a durable implementation plan for one explicitly targeted or unambiguously current Feature or Task when the user wants to review execution before coding, work must remain recoverable across multiple meaningful slices or collaborators, or sequencing, migration, compatibility, rollout, rollback, or cross-module coordination creates real risk. Capture strategy, change map, stable slices, constraints, and final verification without prescribing commits.
+description: On explicit request, create or revise a durable implementation plan for one explicitly targeted or unambiguously current Feature or Task when the user wants to review execution before coding, work must remain recoverable across multiple meaningful slices or collaborators, or sequencing, migration, compatibility, rollout, rollback, or cross-module coordination creates real risk. Capture strategy, change map, stable slices, constraints, and final verification without prescribing commits.
 ---
 
 # Implementation Plan

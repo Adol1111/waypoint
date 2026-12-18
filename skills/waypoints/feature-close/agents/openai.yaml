@@ -1,4 +1,4 @@
 interface:
   display_name: "Feature Close"
-  short_description: "Verify and safely close a completed Feature"
-  default_prompt: "Use $feature-close to audit Task, Feature, and Milestone Acceptance before integration and cleanup."
+  short_description: "Check delivery against the promised outcome"
+  default_prompt: "Use $feature-close to verify every gate and report failures, missing evidence and any gap in the contract."

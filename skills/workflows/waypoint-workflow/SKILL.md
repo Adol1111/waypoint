@@ -1,44 +1,32 @@
 ---
 name: waypoint-workflow
-description: Read repository evidence and recommend exactly one next standalone Waypoint or installed Matt Pocock skill for shared Milestone, Feature, Task, tracking, handoff, or implementation work. Use only when the user asks what to do next; never invoke the recommendation, mutate state, or chain stages.
+description: Recommend one next skill when asked for guidance, or coordinate goal planning, Feature acceptance, implementation and verification when the user requests delivery. Preserve the requested scope.
 ---
 
 # Waypoint Workflow
 
-Act as a read-only navigator, never an orchestrator.
+Use the request and relevant existing evidence to choose the mode. Default to navigation when no delivery scope is clear. Invocation alone grants no implementation authority.
 
-## Inspect current evidence
+## Navigation
 
-Read repository instructions, configured tracker state, requirement pool, shared Milestone, selected Feature, child Task, relevant artifacts, blockers, assignment, branch/worktree, and current request. Do not create or update any artifact or operational state.
+For advice or "what next?", act as a read-only navigator. Recommend exactly one next skill with the evidence to reuse, reason and any blocker. Do not invoke the recommendation or change state. For discussion, planning or audit alone, stop at that requested result.
 
-## Recommend exactly one next skill
+## Authorized delivery
 
-Choose the capability closest to the user's requested outcome:
+Enter at the first unresolved decision. Reuse proven outcomes and adequate specs. Keep the loop in the current context unless a handoff is needed. Missing files never trigger work.
 
-- shared Milestone selection, Feature ownership, requirement-pool priority, cross-Feature dependencies, or explicit replanning: `milestone-planning`;
-- one Feature's durable observable behavior: `feature-spec`;
-- a concrete review-critical architecture, ownership, data, interface, algorithm, security, performance, or verification choice: `technical-design`;
-- one Feature's user-confirmed child Task DAG, ownership surfaces, blockers, contracts, and safe parallelism: `task-planning`;
-- one already-bounded Feature or Task's durable execution strategy, migration, compatibility, rollback, or recoverable internal slices: `implementation-plan`;
-- explicit user request for repository-local tracking setup or an exact state update, after confirming no external tracker exists: `local-work-tracker`;
-- explicitly assigned implementation-ready Feature or Task: Matt Pocock's `implement` when installed;
-- implementation or review reports a Feature/Task as done, or the user asks to finish, close, merge, or clean up a Feature: `feature-close`;
-- cross-window or cross-harness transfer: Matt Pocock's `handoff` when installed;
-- qualifying terminology or durable architecture decision: `domain-context`;
-- explicitly requested docs convention: `docs-workflow-bootstrap`.
+1. Identify the goal and exit criteria. For uncertain value or repeated dissatisfaction, test the premise with optional `product-discovery` or compare the baseline and a reversible alternative directly. Stop if the premise fails. Use `goal-planning` for broad objectives. A clear fix and regression condition count as one Feature.
+2. Use `feature-spec` to fill gaps in the current Feature's observable gates and evidence. Keep later candidates provisional. Skip ceremony when the request already suffices.
+3. Give the whole Feature to the authorized executor. Prefer Matt Pocock's `implement` with `tdd` and `code-review` where installed and permitted. Respect host invocation and commit permissions. If unavailable, use the authorized execution path with appropriate tests and review. If a specific required executor is unavailable, report that blocker.
+4. Use `feature-close` to check current evidence against every gate and the promised outcome. For implementation failures, repair within scope and recheck affected gates and regressions. For a contract gap, revisit the promise without weakening it. If the premise fails, revisit the goal. For unavailable evidence, preserve pending gates and identify the smallest missing observation. Stop retries when no new evidence or actionable fix remains.
+5. After acceptance, check the original goal exit criteria. Stop if met. Within authorized scope, continue with the next supported Feature or replan when evidence changes direction. Never declare success from an empty backlog. Respect separate integration requirements.
 
-Require a real trigger. A missing `spec.md`, `design.md`, `task-plan.md`, or `plan.md` is not a trigger by itself. A split Feature does require one shared behavioral contract, but a small unsplit Feature may keep it in `feature.md`.
+When a waypoint is absent, apply its decision directly. Carry forward only the goal, current gates, material decisions, failed assumptions and missing evidence. Neither planning approval nor automatic tool approval expands scope. A specific MR merge or local merge, each branch/worktree deletion and each discard require separate explicit confirmation naming the targets.
 
-Recommend implementation as immediately eligible only when the current request names an exact assigned Feature or Task, its blockers and Acceptance are clear, and no unresolved behavior, technical choice, shared contract, or execution-order risk blocks coding. When an exact Task is otherwise ready but unassigned, name Matt Pocock's `implement` only as the blocked next capability and report that the user or authorized Feature owner must explicitly assign it first. Do not substitute `local-work-tracker`, infer an assignee, or perform the assignment. `ready` alone is not assignment.
+## Optional routes
 
-## Return and stop
+Recommend the following explicit-only skills when relevant and invoke them only on request. Use `milestone-planning` for shared batches, `task-planning` for requested independent handoffs, `technical-design` for review-critical decisions, and `implementation-plan` for requested execution strategy or recovery.
 
-Return exactly:
+Use `domain-context` for durable terms and ADRs, Matt's `handoff` for transfer, and setup skills (`docs-workflow-bootstrap`, `local-work-tracker`) only on explicit request.
 
-- current evidence;
-- recommended skill;
-- artifact or tracker state to reuse;
-- why it is the smallest next durable outcome;
-- any blocker that prevents that skill from completing.
-
-Do not invoke the recommendation. Do not interpret `ok`, shared-understanding confirmation, planning approval, `continue`, or automatic tool approval as authorization for another waypoint, implementation, MR merge, branch/worktree deletion, or discard.
+Before execution, honor shared ownership, blockers and assignments when configured. Use the named target or the current actor’s unique matching Feature. Never infer ownership from the current branch. For an otherwise ready but unassigned shared Task, report implementation only as the blocked next capability until assigned by an authorized actor. Do not substitute `local-work-tracker` or infer an assignee. `ready` alone is not assignment.

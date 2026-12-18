@@ -1,6 +1,6 @@
 ---
 name: task-planning
-description: Adapt one explicitly targeted or unambiguously current agreed Feature into a user-confirmed graph of independent, agent-ready child Tasks. Use when a Feature is too large for one safe fresh context or spans people, agent windows, harnesses, or sessions and needs durable delivery boundaries, ownership surfaces, blockers, shared contracts, safe parallelism, or independently verifiable handoffs before implementation.
+description: On explicit request, adapt one explicitly targeted or unambiguously current agreed Feature into a user-confirmed graph of independent, agent-ready child Tasks. Use when a Feature is too large for one safe fresh context or spans people, agent windows, harnesses, or sessions and needs durable delivery boundaries, ownership surfaces, blockers, shared contracts, safe parallelism, or independently verifiable handoffs before implementation.
 ---
 
 # Task Planning
@@ -69,4 +69,4 @@ Report ready, blocked, safely parallel, and still-unassigned Tasks, then stop. N
 
 ## Companion skills
 
-Use Matt Pocock's `grilling` for unresolved intent, `codebase-design` for seam reasoning, `to-tickets` as the source methodology, and `handoff` when a confirmed Task moves to another harness. Install only the needed companion with `npx skills add mattpocock/skills --skill <name>`.
+Use Matt Pocock's `grilling` when the user requests a challenge to intent, `codebase-design` for seam reasoning, `to-tickets` as the source methodology, and `handoff` when a confirmed Task moves to another harness. Install only the needed companion with `npx skills add mattpocock/skills --skill <name>`.

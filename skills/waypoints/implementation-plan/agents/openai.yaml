@@ -2,3 +2,5 @@ interface:
   display_name: "Implementation Plan"
   short_description: "Make execution strategy reviewable and recoverable"
   default_prompt: "Use $implementation-plan for the explicitly targeted Feature or Task; ask if no unique current owned or assigned target can be resolved."
+policy:
+  allow_implicit_invocation: false

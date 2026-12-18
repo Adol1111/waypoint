@@ -39,4 +39,4 @@ For a qualifying ADR, record context, decision, material alternatives, consequen
 
 ## Companion skills
 
-Use an installed `research` skill when external evidence is material. Use `grilling` when stakeholder terminology or decision tradeoffs require sustained clarification. These companion names refer to [mattpocock/skills](https://github.com/mattpocock/skills); install one with `npx skills add mattpocock/skills --skill <name>`. Do not reproduce those protocols here.
+Use an installed `research` skill when external evidence is material. Use `grilling` when the user requests a challenge to terminology or decision tradeoffs. These companion names refer to [mattpocock/skills](https://github.com/mattpocock/skills); install one with `npx skills add mattpocock/skills --skill <name>`. Do not reproduce those protocols here.

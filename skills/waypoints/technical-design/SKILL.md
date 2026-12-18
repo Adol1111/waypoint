@@ -1,6 +1,6 @@
 ---
 name: technical-design
-description: Decide and document review-critical technical choices for one explicitly targeted or unambiguously current Feature or child Task when architecture, ownership, data, state, algorithm, concurrency, security, performance, or verification has materially different plausible approaches or a non-obvious invariant. Straightforward work needs no design artifact.
+description: On explicit request, decide and document review-critical technical choices for one explicitly targeted or unambiguously current Feature or child Task when architecture, ownership, data, state, algorithm, concurrency, security, performance, or verification has materially different plausible approaches or a non-obvious invariant. Straightforward work needs no design artifact.
 ---
 
 # Technical Design
@@ -82,4 +82,4 @@ Keep Feature- or Task-level implementation choices in the technical design even 
 
 ## Companion skills
 
-Use `codebase-design` for module, interface, and seam reasoning, `research` for external technical constraints, and `grilling` for consequential unresolved choices when installed. These companions come from [mattpocock/skills](https://github.com/mattpocock/skills) and can be installed with `npx skills add mattpocock/skills --skill <name>`. They are optional and do not own the design artifact.
+Use `codebase-design` for module, interface, and seam reasoning, `research` for external technical constraints, and `grilling` when the user requests a challenge to unresolved choices. These companions come from [mattpocock/skills](https://github.com/mattpocock/skills) and can be installed with `npx skills add mattpocock/skills --skill <name>`. They are optional and do not own the design artifact.

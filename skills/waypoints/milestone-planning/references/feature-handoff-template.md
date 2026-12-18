@@ -24,7 +24,7 @@ Tracker: <link when external tracking exists>
 
 ## Acceptance
 
-- [ ] <Observable Feature completion condition>
+- [ ] <Observable Feature completion condition and sufficient evidence>
 
 ## Tasks
 

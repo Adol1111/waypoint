@@ -1,46 +1,29 @@
 ---
 name: feature-spec
-description: Write or revise the durable behavioral contract for one explicitly targeted or unambiguously current Feature. Use when collaborators or execution agents need shared outcome, scope, observable rules, failure and compatibility behavior, and completion proof without relying on chat or prescribing implementation.
+description: Define or revise outcome, scope, acceptance gates and sufficient evidence for one explicitly targeted or unambiguously current Feature. Reuse an adequate issue, request or existing contract.
 ---
 
 # Feature Spec
 
-Capture agreed behavior once so every Task consumes the same contract.
+Make it possible to decide whether the Feature delivered its promised result while leaving the executor free to choose how.
 
-## Establish the Feature boundary
+## Identify the promise
 
-1. Resolve one exact Feature before editing:
-   - prefer an ID, link, path, or name from the request;
-   - otherwise resolve the actor from the request, `.waypoint/local.yaml`, or external tracker, then filter active Features by owner;
-   - continue only when exactly one candidate remains; otherwise ask.
-   Never fall back to another owner's Feature, list order, recency, Git history, or the current branch. An explicit target does not transfer ownership.
-2. Read repository instructions, that Feature record, relevant product context, existing behavior, and local specification conventions.
-3. Identify the stable Feature ID, owner, intended outcome, scope, non-goals, and observable completion proof. Reuse the owner from the Feature record or configured external tracker, then an explicit current request. If still missing, read `.waypoint/local.yaml` directly when it exists and use its `actor_id` as the current actor; if that does not establish the Feature owner, ask the user. Never guess from Git author metadata, harness, machine, branch, or window identity.
-4. Synthesize decisions already established by the user and repository. Do not interview again, widen scope, add technical choices, or silently settle future intent while writing.
-5. Stop and return the unresolved decision when behavior is still ambiguous enough to change Acceptance or Task boundaries.
+Use an explicit request, issue, link or named Feature. A clear standalone request needs no owner, ID or additional file. Read relevant instructions, current behavior and prior decisions. Reuse validated choices. Ask only when an unresolved decision would change acceptance.
 
-A Feature split across executors must have one durable behavioral contract before Task planning. A small unsplit Feature may keep a compact contract in `feature.md` when its outcome, scope, rules, and Acceptance are already reviewable; do not create a separate file solely to satisfy a layout.
+For shared work without an explicit target, resolve the actor from the request, `.waypoint/local.yaml` or configured tracker. Filter active Features by owner and proceed if exactly one candidate remains. Otherwise ask the user. Never fall back to another owner's Feature, Git author metadata, recency or the current branch. Naming a target does not transfer ownership.
 
-## Write behavior, not implementation
+## Define acceptance
 
-Include only the smallest useful set of:
+- State who or what benefits, the observable change and the scope boundary. Distinguish the current deliverable from any longer-term goal. Keep deferred outcomes visible at their owning level.
+- For each gate, give the relevant scenario, pass condition and sufficient evidence. Include failure examples and compatibility, safety or operational constraints where they affect acceptance. For improvement claims identify the baseline and what must not regress. Surface missing thresholds instead of inventing numbers.
+- Match proof to the claim. Tests can establish behavior. A scripted demonstration can establish interaction on that example. Understanding needs independent observation, and human efficiency gains need comparable trials. Require human evidence only for claims that need it.
+- Could all gates pass while the promised result fails? Close the gap or expose the unresolved assumption before committing to a solution. If the value itself is uncertain, propose a discriminating check or use optional `product-discovery`. Preserve agreed constraints and never downgrade a promise to fit available proof.
 
-- problem, motivation, outcome, and actors;
-- included behavior and meaningful non-goals;
-- observable inputs, outputs, rules, and state transitions;
-- failure, compatibility, security, or operational behavior visible at the contract boundary;
-- representative scenarios when they clarify a material edge;
-- externally imposed constraints;
-- authoritative Feature Acceptance when no stronger Feature record owns it.
+Do not include architecture, implementation steps, Task decomposition or test-writing instructions. Keep externally required interfaces and constraints.
 
-Do not include architecture, module seams, schemas, algorithms, file paths, Task decomposition, execution order, test-writing steps, rollout mechanics, or commit instructions. Link an existing design rather than summarizing it.
+## Keep one authority
 
-Update an existing repository-native specification when one fits. Otherwise use [references/spec-template.md](references/spec-template.md). Keep canonical Acceptance in `feature.md` when that Feature record exists; the spec explains the behavior that makes those checks meaningful without copying the checklist.
+Use the existing Acceptance location, including `feature.md` when it owns the gates. Link it from any supporting specification. A small unsplit Feature can use the request or reply. A Feature split across executors must have one durable behavioral contract. When a new specification is useful, use [the compact template](references/spec-template.md). Avoid duplicate checklists.
 
-Finish after the agreed behavior is durable. Approval authorizes this specification only; do not continue into design, Task planning, implementation planning, or code unless the current request explicitly names that separate planning outcome. Planning never authorizes implementation.
-
-## Companion skills
-
-Use `grilling` for unresolved product intent and `research` for material external facts when installed. These companions come from [mattpocock/skills](https://github.com/mattpocock/skills) and remain optional.
-
-Install only the needed companion with `npx skills add mattpocock/skills --skill <name>`.
+A specification request ends with the contract. For authorized delivery, give the whole Feature to the executor and verify the result against these gates after implementation and review. Use `feature-close` if available.

@@ -1,6 +1,6 @@
 interface:
   display_name: "Waypoint Workflow"
-  short_description: "Recommend one next skill without invoking it"
-  default_prompt: "Use $waypoint-workflow to inspect this repository and recommend exactly one next skill without doing its work."
+  short_description: "Recommend one step or coordinate authorized delivery"
+  default_prompt: "Use $waypoint-workflow to follow the requested scope. For guidance alone, recommend one next skill without taking action."
 policy:
   allow_implicit_invocation: false

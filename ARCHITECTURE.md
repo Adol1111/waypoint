@@ -2,9 +2,29 @@
 
 ## Purpose
 
-Waypoint preserves the engineering contracts needed when planning and execution move between people, agent windows, models, and harnesses. It complements Matt Pocock's general-purpose skills instead of replacing them.
+A goal names the outcome and the evidence that would end the work. A Feature is an independently verifiable contribution. Internal execution belongs to the executor. A concrete request can supply both the goal and its only Feature without any new files, tracking or identity setup.
 
-## Collaboration hierarchy
+Check the premise before investing in a proposed solution. When the value is uncertain, compare alternatives and identify what would overturn the decision. For authorized delivery, define gates for the current Feature, implement, review and audit. Repair failures, preserve missing evidence and reopen invalid assumptions. Check the goal after each accepted Feature. A complete list of Features can still leave the goal unproven.
+
+## Goals and Milestones
+
+A Goal groups Features by the outcome they support. An optional Milestone groups them by delivery commitment. In this example, the first release covers parts of two Goals. The investigation Goal extends into the second release.
+
+```mermaid
+flowchart LR
+    A["Goal · Diagnose incidents independently"] --> F1["F01 · Find the failing request"]
+    A --> F2["F02 · Trace the cause"]
+    B["Goal · Resume interrupted work"] --> F3["F03 · Restore saved investigations"]
+    F1 --> M1["Milestone 1"]
+    F3 --> M1
+    F2 --> M2["Milestone 2"]
+```
+
+Arrows show membership. Each Feature has one authoritative record. Closing a Milestone still leaves each Goal to be checked against its own evidence.
+
+## Optional team collaboration
+
+The remaining hierarchy applies when the team uses shared planning or assignment.
 
 ```text
 Requirement pool
@@ -27,7 +47,7 @@ Cross-Feature dependencies bind to another Feature or its public contract. A Fea
 ```text
 skills/
 ├── waypoints/   # independently useful durable engineering outcomes
-├── workflows/   # explicitly invoked read-only navigation
+├── workflows/   # explicit navigation or authorized delivery
 ├── setup/       # opt-in repository scaffolding or local tracking
 └── deprecated/  # replacement and uninstall guidance only
 ```
@@ -40,28 +60,30 @@ The deprecated directory contains no installable skills. It preserves replacemen
 
 | Artifact or action | Owner |
 | --- | --- |
+| Investment decision and evidence gaps | `product-discovery` |
+| Goal exit criteria and Feature boundaries | `goal-planning` |
 | Glossary entry and qualifying ADR | `domain-context` |
 | Requirement-pool scoring and consumption, shared Milestone Feature selection, ownership, Feature dependency DAG, replanning, and completed-Feature index | `milestone-planning` |
-| Feature behavioral contract | `feature-spec` |
+| Feature outcome, acceptance gates and evidence requirements | `feature-spec` |
 | Review-critical technical choices and shared implementation contracts | `technical-design` |
 | Feature-owned child Task DAG, ownership surfaces, blockers, safe parallelism, and integration proof | `task-planning` |
 | One Feature or Task's durable internal execution strategy, stable slices, migration, containment, and rollback | `implementation-plan` |
 | Feature closeout: Task/Feature/Milestone Acceptance audit, completion evidence, integration decision, and cleanup handoff | `feature-close` |
 | Optional local identity, operational state, and generated Feature-first views when no external tracker exists | `local-work-tracker` |
 | Optional Feature-centered docs scaffold | `docs-workflow-bootstrap` |
-| One next-skill recommendation only | `waypoint-workflow` |
+| One read-only recommendation or authorized delivery loop | `waypoint-workflow` |
 
 Matt Pocock's skills own general clarification, implementation, test-first execution, review, and handoff:
 
 - `grilling` resolves intent;
-- `implement` executes an explicitly assigned implementation-ready Feature or Task;
+- `implement` executes a whole Feature or an explicitly assigned shared Task;
 - `tdd` and `code-review` support implementation quality;
 - `handoff` transfers work without copying durable artifacts;
 - `to-tickets` supplies the tracer-bullet planning method adapted by `task-planning`.
 
 Waypoint does not duplicate these protocols.
 
-## Feature documentation
+## Optional Feature documentation
 
 Artifact ownership is semantic, not filename-prescriptive. The Milestone-grouped fallback convention is:
 
@@ -96,14 +118,14 @@ Other artifacts are threshold-driven:
 
 Child Tasks remain under their Feature. Features are grouped beneath Milestones only when the repository adopts that convention; otherwise they remain in the flat Feature root. There is no second authoritative copy of a Feature or global Task directory. Explicit replanning may move an unstarted Feature and its references atomically; after execution begins, later Milestones link a carried Feature at its stable original path.
 
-The global lifecycle is `requirements.md` → active Feature → `completed.md`. A wholly selected requirement leaves the active pool when its Feature is materialized; partial selection rewrites and rescores only the remainder. Completion removes the Feature from the active view but never moves or deletes its directory. `completed.md` is an ungrouped, newest-first history containing only date, Feature link, and optional one-line outcome.
+With the optional requirement pool, the global lifecycle is `requirements.md` → active Feature → `completed.md`. A wholly selected requirement leaves the active pool when its Feature is materialized; partial selection rewrites and rescores only the remainder. Completion removes the Feature from the active view but never moves or deletes its directory. `completed.md` is an ungrouped, newest-first history containing only date, Feature link, and optional one-line outcome.
 
 ## Tracking model
 
 Live operational state has exactly one owner:
 
 - use Jira, Linear, GitHub Issues, or another external tracker when configured;
-- otherwise explicitly initialize `local-work-tracker`;
+- when local tracking is requested, explicitly initialize `local-work-tracker`;
 - never maintain both as competing authorities.
 
 The local fallback deliberately stops at Feature ownership and target resolution. It does not duplicate Task assignment, executor, blockers, MR, or status. Task detail remains in the Feature-owned artifact or the configured external tracker. The default global view is Feature-first.
@@ -124,9 +146,9 @@ Target resolution is separate from identity resolution. Prefer an exact ID, link
 
 ## Git integration
 
-- An unsplit small Feature uses a short-lived Feature branch.
-- A split Feature gives every Task its own branch or worktree.
-- Executors may commit, push, open or update an MR, run verification, and respond to review.
+- Follow repository conventions. Standalone work has no mandatory branch or commit sequence.
+- For parallel Tasks, isolate work according to the team’s integration policy.
+- Keep publication and commit actions within existing authorization.
 - After implementation, `feature-close` checks Task → Feature → Milestone Acceptance and evidence before recommending integration or cleanup; it does not make those actions implicit.
 - Safe Tasks should reach `main` through separate MRs early; use flags, compatibility layers, or expand–migrate–contract when intermediate behavior must remain hidden or compatible.
 - Use a temporary Feature integration branch only when Tasks cannot safely merge independently. It has one coordinator and accepts changes through MRs, not shared direct pushes.
@@ -140,12 +162,12 @@ These are separate permissions:
 
 1. confirming discussion or shared understanding;
 2. creating or approving a planning artifact;
-3. implementing one explicitly assigned Feature or Task;
+3. implementing a standalone request or implementing one explicitly assigned Feature or Task in shared work;
 4. merging one specific MR;
 5. deleting a branch/worktree or discarding work.
 
-`ok`, `continue`, planning approval, automatic tool approval, or a ready Task never implies a later permission. A workflow recommends one skill and stops. No skill automatically chains specification, design, planning, implementation, merge, or cleanup.
+`ok`, `continue`, planning approval, automatic tool approval, or a ready Task never implies a later permission.
 
 ## Optional workflow
 
-`waypoint-workflow` is a read-only navigator. It inspects current evidence, recommends exactly one next local or installed Matt skill, and stops. There is no stateful Milestone or Feature workflow: the shared Milestone, Feature ownership, Task DAG, and tracker are the durable coordination model.
+`waypoint-workflow` answers guidance requests with one read-only recommendation. A delivery request can already cover specification, implementation, repair and verification across the requested scope. Reuse that authority throughout the loop. Explicit-only skills remain optional and require a direct request. An ordinary audit ends with evidence. Integration and cleanup are separate actions, each merge, deletion or discard requiring target-specific confirmation.

@@ -1,174 +1,92 @@
-<div align="center">
-
 # Waypoint Skills
 
-**面向真人与多 agent 流转的人类可读 Feature 规划**
+[English](README.md) · [架构](ARCHITECTURE.md) · [安装](#安装)
 
-[English](README.md) · [架构](ARCHITECTURE.md) · [Skills](#waypoint-skills) · [安装](#安装)
+Waypoint 帮助你定义目标、把目标拆成能独立验收的 Feature，并用证据检查交付结果。执行者自主选择实现方案。每个技能都能单独使用。
 
-</div>
+## 1.0 的默认流程
 
-Waypoint 在 Matt Pocock 的澄清、实现、评审和 handoff skills 外围补充持久的 Milestone、Feature、Task、ownership 与 tracker 契约。它适合由 Codex 规划，再交给另一个 Codex 窗口、OpenCode、Pi、DeepSeek 或真人协作者执行。
+```mermaid
+flowchart TD
+    A[用户需求] --> B[目标或方案是否存在关键疑问]
+    B -->|有| C[product-discovery]
+    C -->|值得继续| D[goal-planning]
+    C -->|不值得开发| Z[停止或调整方向]
+    B -->|没有| D
 
-> [!IMPORTANT]
-> 规划与执行是不同权限。确认讨论、spec、design、Task graph 或 plan 都不会授权实现。工具自动审批只改变工具调用方式，不改变交付范围。
+    D --> E[feature-spec]
+    E --> F[implement]
+    F --> G[feature-close]
 
-## 协作模型
+    G -->|实现未达标| F
+    G -->|规格存在问题| E
+    G -->|方案假设失效| C
+    G -->|验收通过| H[整体目标是否达成]
 
-```text
-需求池
-  └── 共享 Milestone
-      └── Feature — 一个稳定 owner
-          └── Task — 一个 assignee，可选临时 executor
+    H -->|还有明确的 Feature| E
+    H -->|需要重新规划| D
+    H -->|已达成| I[完成]
+
+    classDef step fill:#00294d,stroke:#24445e,color:#99d1ff,rx:16,ry:16
+    classDef decision fill:#00101c,stroke:#18527e,color:#99d1ff,stroke-dasharray:4 3,rx:16,ry:16
+    class A,C,D,E,F,G,I,Z step
+    class B,H decision
 ```
 
-- 共享 Milestone 是默认冻结的 Feature 批次，不是串行 Task 队列或 Git 分支。
-- Feature 是完整行为与最终验收边界。
-- 小 Feature 可以直接实现；当工作大到无法在一个安全 fresh context 内完成，或需要跨协作者、窗口、harness、session 建立独立交付边界时，再创建子 Task。
-- Task 嵌入所属 Feature，并拥有独立 ownership、Acceptance、契约、blocker、验证、分支和 MR。
-- Git 按最小安全 Feature/Task 边界集成；不会等 Milestone 完成才 push 或 merge。
+1. 用 [`goal-planning`](skills/waypoints/goal-planning/SKILL.md) 说明谁遇到了什么困难、怎样算解决，再决定需要哪些 Feature。只细化当前项。明确的缺陷和回归条件可以直接构成一个 Feature。
+2. 用 [`feature-spec`](skills/waypoints/feature-spec/SKILL.md) 约定结果、范围、验收门禁和所需证据。可以直接复用请求或已有 issue。
+3. 把整个 Feature 交给 [Matt Pocock](https://github.com/mattpocock/skills) 的 `implement`，配合 `tdd`、`code-review`，或使用已获授权的其他执行方式。遵守宿主调用限制与项目提交规则。
+4. 用 [`feature-close`](skills/waypoints/feature-close/SKILL.md) 逐项查证。已授权交付时，修复失败项后复验相关门禁和回归。缺证据就保留待验证项，发现规格遗漏就重新核对承诺。通过后对照总目标，按需继续下一个 Feature、重新规划或结束。
 
-## Waypoint Skills
+例如，目标是缩短人工审查时间且不增加重大漏报。样例能证明普通导入无需逐项处理、影响绑定的变化仍然可见。要证明提效，还需要真人在可比条件下完成审查的耗时与漏报记录。若本次只承诺可试用版本，提效仍留在总目标中。
 
-| Skill | 用途 |
-| --- | --- |
-| [`domain-context`](skills/waypoints/domain-context/SKILL.md) | 保存持久术语和符合门槛的 ADR |
-| [`milestone-planning`](skills/waypoints/milestone-planning/SKILL.md) | 从需求池选择或重规划共享、已分配 owner 的 Feature 批次及依赖 DAG |
-| [`feature-spec`](skills/waypoints/feature-spec/SKILL.md) | 记录一个 Feature 的可观察行为，不规定实现 |
-| [`technical-design`](skills/waypoints/technical-design/SKILL.md) | 决定需评审的重大技术选择，并具体表达关键表结构、状态与交互 |
-| [`task-planning`](skills/waypoints/task-planning/SKILL.md) | 把 Feature 适配成经用户确认的独立子 Task 图 |
-| [`implementation-plan`](skills/waypoints/implementation-plan/SKILL.md) | 持久化一个 Feature/Task 内部的高风险执行策略 |
-| [`feature-close`](skills/waypoints/feature-close/SKILL.md) | 核对 Acceptance 并安全收尾已完成的 Feature |
-| [`local-work-tracker`](skills/setup/local-work-tracker/SKILL.md) | 没有外部 tracker 时，显式初始化或更新本地 tracker |
-| [`docs-workflow-bootstrap`](skills/setup/docs-workflow-bootstrap/SKILL.md) | 显式创建可选的 Feature-centered 文档约定 |
-| [`waypoint-workflow`](skills/workflows/waypoint-workflow/SKILL.md) | 读取证据，只推荐一个下一 skill，然后停止 |
+### 什么时候需要 Milestone？
 
-每个 skill 都能独立使用。Workflow 只是只读导航器，绝不会调用自己的推荐结果。
+日常开发只需围绕 **Goal → Feature** 工作。多人并行也可以沿用这个流程。需要共同决定一批交付范围、负责人和依赖时，再显式调用 `milestone-planning`。
 
-调用示例：
+| 你要回答的问题 | 使用哪个技能 | 示例请求 |
+| --- | --- | --- |
+| 怎样才算解决了问题？需要哪些 Feature？ | `goal-planning` | 让新人能独立定位线上报错。先定义成功标准，再拆分 Feature。 |
+| 这一版交付哪些 Feature？谁负责？ | [`milestone-planning`](skills/waypoints/milestone-planning/SKILL.md) | 从已有 Feature 中选出本版范围，标明负责人和阻塞关系。 |
 
-```text
-Use $milestone-planning to select the next shared Feature batch and owners.
-Use $feature-spec to record this Feature's agreed behavior.
-Use $task-planning to split this Feature across collaborators and stop before assignment.
-Use $local-work-tracker to initialize local tracking because this repository has no external tracker.
-Use $waypoint-workflow to recommend one next skill without doing its work.
-Use $feature-close after implementation to verify Acceptance before merge and cleanup.
-```
-
-## Tracker 与人类可读文档
-
-实时状态只有一个权威来源：
-
-- 已有外部 tracker 时直接使用；
-- 没有时才显式调用 `local-work-tracker`；
-- 不同时维护两套竞争的实时状态。
-
-本地 fallback 只跟踪到 Feature owner 和目标解析。Task plan 与子 Task contract 仍归属 Feature，但本地 tracker 不再创建第二套 Task 状态或 assignment 存储。Feature 自己的文档可以保留静态的 Task 链接列表；实时 Task 状态应放在那里或放在已配置的外部 tracker 中。
-
-采用 Milestone 时的可选 fallback 布局：
-
-```text
-docs/work/
-├── index.md
-├── requirements.md
-├── completed.md
-└── milestones/<milestone>/
-    ├── milestone.md
-    └── features/<feature>/
-        ├── feature.md
-        ├── spec.md
-        ├── design.md
-        ├── task-plan.md
-        ├── plan.md
-        └── tasks/<task>/
-            ├── task.md
-            └── plan.md
-```
-
-不使用 Milestone 时，相同的 Feature 内容直接放在 `docs/work/features/<feature>/`。目录约定由用户选择；Waypoint 不会仅为了目录分组而创建 Milestone。
-
-`feature.md` 是正常入口。拆分后的 Feature 必须共享同一 spec；design、Task plan 和 execution plan 都按门槛创建。
-
-实现完成后调用 `feature-close`，主动将每项适用的 Task、Feature、Milestone Acceptance 要求与当前实现及验证/集成证据逐一对照，已勾选和未勾选的项目都要检查。它会执行可用检查以补齐证据，将已证实满足的项目标为 `[x]`，撤销缺乏依据的勾选并说明原因，逐项报告证据和剩余阻塞。合并前检查通过后，它会主动询问适用的下一步：合并具体分支或 PR/MR、发布 PR/MR，或保留工作稍后处理。依赖集成的项目保持未勾选，待集成后验证。集成验证通过后再询问是否清理；具体合并、branch/worktree 删除和丢弃工作仍分别需要精确确认。
-
-全局生命周期是 `requirements.md` → active Feature → `completed.md`。完整候选物化为 Feature 时从活动需求池移除；部分选择只改写剩余部分。Feature ID 全局唯一；用户采用 Milestone 时文档按 Milestone 分组，否则保持扁平。完成后保留 Feature 目录，`completed.md` 不分组、按时间倒序只记录日期、链接和可选的一句结果。
-
-`local-work-tracker` 会创建提交 Git 的 `.waypoint/config.yaml`、被忽略的 `.waypoint/local.yaml` 和提交 Git 的 Feature owner 记录。它附带无第三方依赖的身份、按 owner 过滤 Feature、revision 校验的 Feature 状态迁移、校验以及 active/completed 视图生成脚本。其他 Waypoint skill 在需要当前 actor 时直接读取 `.waypoint/local.yaml`；若既没有持久 owner、显式身份，也没有有效本地 actor 可以确定 ownership，就询问用户，而不是从 Git 或执行环境信息猜测。Git 无法在未同步机器间提供强一致 claim，因此本地 fallback 采用单一 coordinator 写入。
-
-身份不等于目标。操作具体对象的 skill 优先使用请求明确指定的 Feature/Task；没有指定时，才按 `.waypoint/local.yaml` 过滤当前 actor 拥有的 active Feature。只有恰好一个 Feature 候选时才能继续；零个或多个都要询问。选定 Feature 后，Task 详情来自 Feature 自己的文档或外部 tracker，不能因为别人的任务 ready、排第一、最近修改或看似匹配当前分支就自动选中。
-
-## 直接复用 Matt Pocock
-
-Waypoint 直接使用 [mattpocock/skills](https://github.com/mattpocock/skills)，不复制通用流程：
-
-| Matt skill | 职责 |
-| --- | --- |
-| `grilling` | 规划前澄清意图 |
-| `to-tickets` | 为 `task-planning` 提供 tracer-bullet 与 Task DAG 方法 |
-| `implement` | 实现一个显式分配、已经 ready 的 Feature 或 Task |
-| `tdd` | 测试优先执行 |
-| `code-review` | 独立实现评审 |
-| `handoff` | 跨窗口或 harness 交接，不复制持久文档 |
-| `codebase-design` | 模块与 seam 推理 |
-| `research` | 外部研究 |
-
-Waypoint 保留自己的 Feature spec，因为 Matt spec 会混入 implementation/testing decisions，并假定发布到 tracker。`task-planning` 只保留 Feature 嵌套、ownership contracts、tracker-neutral ID、repo-local handoff 和 assignment 边界等差异。
-
-## Git 与授权
-
-- 未拆分的小 Feature 使用短生命周期 Feature branch；拆分 Feature 的每个 Task 使用独立 branch。
-- 执行者可以 commit、push、创建或更新 MR、验证和响应 review。
-- 可安全独立集成的 Task 应尽早通过 MR 合入 `main`；只有无法保持目标正确时才使用临时 integration branch。
-- Task 只有在 Acceptance、验证、review 和安全集成都完成后才算 completed。
-- 合并具体 MR、删除 branch/worktree、丢弃工作分别需要针对目标的独立确认。
-- `ok`、`continue`、共同理解确认、规划批准、`ready` 和自动工具审批都不会授权实现或 merge。
+一个 Goal 可以跨多个 Milestone，一个 Milestone 也可以包含来自不同 Goal 的 Feature。[查看协作示意图](ARCHITECTURE.md#goals-and-milestones)。
 
 ## 安装
 
-列出 Waypoint skills：
+1.0 发布后推荐安装以下组合。开发时可在仓库根目录将 Waypoint 命令中的 `Adol1111/waypoint` 换成 `.` 试用本地版本。
 
 ```bash
 npx skills add Adol1111/waypoint --list
-```
-
-安装核心规划组合：
-
-```bash
 npx skills add Adol1111/waypoint \
-  --skill milestone-planning \
-  --skill feature-spec \
-  --skill technical-design \
-  --skill task-planning \
-  --skill implementation-plan
-
-npx skills add Adol1111/waypoint --skill feature-close
+  --skill goal-planning --skill feature-spec --skill feature-close
+npx skills add mattpocock/skills --skill implement --skill tdd --skill code-review
 ```
 
-按需增加导航、上下文、文档或本地 tracker：
+## 按需选用
+
+当用户用参考产品描述尚不清晰的需求、反复修改仍不满意，或希望判断是否值得投入时，可试用 [`product-discovery`](skills/waypoints/product-discovery/SKILL.md)。对比现状与更简单的替代方案，允许结论为停止开发。已验证的方案和明确修复直接跳过探索。
+
+显式调用 [`waypoint-workflow`](skills/workflows/waypoint-workflow/SKILL.md) 时，问路只得到一个建议，要求完整交付时才在授权范围内循环。讨论和规划本身不授权编码。普通验收不会追问 Git 操作。合并、删除分支或工作树、丢弃工作均需分别确认具体目标。
 
 ```bash
+npx skills add Adol1111/waypoint --skill product-discovery
 npx skills add Adol1111/waypoint --skill waypoint-workflow
-npx skills add Adol1111/waypoint --skill domain-context
-npx skills add Adol1111/waypoint --skill docs-workflow-bootstrap
-npx skills add Adol1111/waypoint --skill local-work-tracker
 ```
 
-单独安装 Matt skills：
+示例请求
 
-```bash
-npx skills add mattpocock/skills \
-  --skill grilling \
-  --skill to-tickets \
-  --skill implement \
-  --skill tdd \
-  --skill code-review \
-  --skill handoff \
-  --skill codebase-design \
-  --skill research
-```
+- “用 $goal-planning 拆分让新人能独立排查线上报错这个目标，先只规划。”
+- “用 $waypoint-workflow 按已有规格实现并验收到通过，保留分支。”
+- “用 $feature-close 只读核查本次交付，指出仍缺少哪些证据。”
 
-[`skills` CLI](https://github.com/vercel-labs/skills) 支持 Codex、Claude Code、Cursor 和其他兼容 Agent Skills 的工具。
+## 从 0.x 升级
+
+更新实际使用的项目或全局副本，保留项目定制。已有 Feature、Task、负责人和验收承诺原地沿用。单人工作无需额外登记身份或新建文档。已有团队工作按明确目标或当前参与者唯一匹配的 Feature 继续，不能从分支猜测负责人。
+
+- 团队需要排期和分工时选用 [`milestone-planning`](skills/waypoints/milestone-planning/SKILL.md)、[`task-planning`](skills/waypoints/task-planning/SKILL.md)。需要单独评审技术决策或恢复策略时选用 [`technical-design`](skills/waypoints/technical-design/SKILL.md)、[`implementation-plan`](skills/waypoints/implementation-plan/SKILL.md)。这些技能改为显式调用。
+- 用 [`domain-context`](skills/waypoints/domain-context/SKILL.md) 维护术语和架构决策。跨窗口可用 Matt 的 `handoff` 传递关键假设、失败尝试、缺失证据和原记录链接。
+- 仅在明确需要时用 [`docs-workflow-bootstrap`](skills/setup/docs-workflow-bootstrap/SKILL.md) 初始化文档。可选路径为 `docs/work/features/<feature>/` 或 `docs/work/milestones/<milestone>/features/<feature>/`。同一份验收清单只维护一处。
+- 已有外部 tracker 时沿用它。否则可显式启用 [`local-work-tracker`](skills/setup/local-work-tracker/SKILL.md) 管理 Feature 负责人和状态。Task 状态留在原有权威记录中。详见[协作约定](ARCHITECTURE.md)。
 
 ## 从旧目录迁移
 

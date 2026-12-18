@@ -1,0 +1,4 @@
+interface:
+  display_name: "Product Discovery"
+  short_description: "Test whether a proposed solution is worth building"
+  default_prompt: "Use $product-discovery to compare the proposal with the baseline and identify what could change the decision."

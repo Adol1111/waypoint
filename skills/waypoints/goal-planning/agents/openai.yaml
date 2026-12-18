@@ -1,0 +1,4 @@
+interface:
+  display_name: "Goal Planning"
+  short_description: "Define success and choose the next Feature"
+  default_prompt: "Use $goal-planning to define the goal, exit criteria and independently verifiable Features."

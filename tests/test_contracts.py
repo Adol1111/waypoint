@@ -10,6 +10,8 @@ SKILLS_ROOT = ROOT / "skills"
 FIXTURES_ROOT = ROOT / "tests" / "fixtures"
 
 WAYPOINT_SKILLS = {
+    "goal-planning",
+    "product-discovery",
     "domain-context",
     "feature-close",
     "milestone-planning",
@@ -22,9 +24,13 @@ SETUP_SKILLS = {"docs-workflow-bootstrap", "local-work-tracker"}
 WORKFLOW_SKILLS = {"waypoint-workflow"}
 ALL_SKILLS = WAYPOINT_SKILLS | SETUP_SKILLS | WORKFLOW_SKILLS
 DEPRECATED_SKILLS: set[str] = set()
-EXPLICIT_ONLY = SETUP_SKILLS | WORKFLOW_SKILLS | {"task-planning"}
+EXPLICIT_ONLY = SETUP_SKILLS | WORKFLOW_SKILLS | {
+    "task-planning", "milestone-planning", "technical-design", "implementation-plan"
+}
 
 OWNED_TEMPLATES = {
+    "goal-planning": set(),
+    "product-discovery": set(),
     "domain-context": {"adr-template.md", "glossary-template.md"},
     "milestone-planning": {
         "completed-feature-index.md",
@@ -355,7 +361,7 @@ class RepositoryContractTests(unittest.TestCase):
         ):
             self.assertIn(phrase, template)
 
-    def test_workflow_is_read_only_and_can_route_to_matt(self) -> None:
+    def test_workflow_keeps_advice_read_only_and_routes_authorized_delivery(self) -> None:
         workflow = (skill_dir("waypoint-workflow") / "SKILL.md").read_text(
             encoding="utf-8"
         )
@@ -364,6 +370,11 @@ class RepositoryContractTests(unittest.TestCase):
             "Recommend exactly one next skill",
             "Matt Pocock's `implement`",
             "Do not invoke the recommendation",
+            "Authorized delivery",
+            "repair within scope and recheck",
+            "check the original goal exit criteria",
+            "Stop retries",
+            "Respect host invocation and commit permissions",
             "only as the blocked next capability",
             "Do not substitute `local-work-tracker`",
             "`ready` alone is not assignment",
@@ -371,6 +382,37 @@ class RepositoryContractTests(unittest.TestCase):
             self.assertIn(phrase, workflow)
         self.assertNotIn("milestone-workflow", workflow)
         self.assertIn("feature-close", workflow)
+
+    def test_goal_and_discovery_preserve_small_and_zero_feature_paths(self) -> None:
+        goal = (skill_dir("goal-planning") / "SKILL.md").read_text()
+        discovery = (skill_dir("product-discovery") / "SKILL.md").read_text()
+        for phrase in ("zero Features", "one-Feature plan", "Detail only the current",
+                       "Exhausting a list does not prove the goal"):
+            self.assertIn(phrase, goal)
+        for phrase in ("Skip precise fixes", "what would overturn it",
+                       "cheapest reversible check", "stopping", "existing authorization"):
+            self.assertIn(phrase, discovery)
+
+    def test_feature_gates_cover_evidence_and_contract_gaps(self) -> None:
+        spec = (skill_dir("feature-spec") / "SKILL.md").read_text()
+        template = (skill_dir("feature-spec") / "references/spec-template.md").read_text()
+        closing = (skill_dir("feature-close") / "SKILL.md").read_text()
+        self.assertIn("needs no owner", spec)
+        self.assertIn("comparable trials", spec)
+        self.assertIn("## Acceptance", template)
+        self.assertIn("Evidence required", template)
+        for phrase in ("**passed**", "**failed**", "**pending**", "counterexample",
+                       "without soliciting Git actions", "read-only audit",
+                       "After acceptance, compare the original goal",
+                       "comparable human observations", "contract gap"):
+            self.assertIn(phrase, closing)
+
+    def test_default_installation_matches_in_both_languages(self) -> None:
+        for doc in ("README.md", "README_CN.md"):
+            block = (ROOT / doc).read_text().split("```bash", 1)[1].split("```", 1)[0]
+            self.assertEqual(re.findall(r"--skill ([a-z-]+)", block),
+                             ["goal-planning", "feature-spec", "feature-close",
+                              "implement", "tdd", "code-review"])
 
     def test_feature_closeout_checks_acceptance_before_merge_and_cleanup(self) -> None:
         closing = (skill_dir("feature-close") / "SKILL.md").read_text(
@@ -383,7 +425,7 @@ class RepositoryContractTests(unittest.TestCase):
             "Milestone entry and every exit criterion",
             "Do not merge until every applicable Task, Feature",
             "stale",
-            "fresh confirmation naming that MR",
+            "explicit confirmation naming the PR or MR and destination or both local branches",
             "separate target-specific confirmation",
             "Never delete or discard unrelated uncommitted files",
             "Do not invoke implementation",

@@ -1,11 +1,15 @@
 ---
 name: milestone-planning
-description: Select or revise a shared Milestone as a frozen batch of owned Features from a requirement pool, and reconcile completed Features into a concise global history. Use for backlog scoring, shared iteration or release scope, Feature ownership, cross-Feature dependencies, exit coverage, completion indexing, or explicit Milestone replanning; never decompose Feature Tasks or drive implementation.
+description: On explicit request, select or revise a shared Milestone as a frozen batch of owned Features from a requirement pool, and reconcile completed Features into a concise global history. Use for backlog scoring, shared iteration or release scope, Feature ownership, cross-Feature dependencies, exit coverage, completion indexing, or explicit Milestone replanning; never decompose Feature Tasks or drive implementation.
 ---
 
 # Milestone Planning
 
 Turn requirement candidates into a shared, reviewable Feature commitment without creating a serial execution queue.
+
+## Check the shared outcome
+
+Identify the goal and evidence needed for exit before scoring candidates. Separate proposed solutions from confirmed outcomes. If value is unclear, keep the idea provisional and identify the cheapest observation that could change the decision. Optional `product-discovery` can help. A single standalone goal needs no shared batch.
 
 ## Prepare the candidate pool
 
@@ -64,6 +68,6 @@ Finish after reporting planned, blocked, dependency-ready, and newly reconciled 
 
 ## Companion skills
 
-Use `grilling` for unresolved product direction and `research` for material external uncertainty when installed. These companions come from [mattpocock/skills](https://github.com/mattpocock/skills) and remain optional.
+Use `grilling` when the user requests a challenge to product direction and `research` for material external uncertainty when installed. These companions come from [mattpocock/skills](https://github.com/mattpocock/skills) and remain optional.
 
 Install only the needed companion with `npx skills add mattpocock/skills --skill <name>`.

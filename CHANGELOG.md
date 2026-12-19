@@ -1,5 +1,11 @@
 # waypoint-skills
 
+## 1.0.1
+
+### Patch Changes
+
+- [#30](https://github.com/Adol1111/waypoint/pull/30) [`3579c60`](https://github.com/Adol1111/waypoint/commit/3579c6013410bdd359c9df80c75496ae441b2884) Thanks [@Adol1111](https://github.com/Adol1111)! - Move third-party skill recommendations and individual installation commands to the READMEs. The default install includes only the three core Waypoint skills. Preserve agreed scope, ownership and acceptance gates when reviewing imported records or logs. The local tracker rejects symlinked identity files and returns only the validated `actor_id` from `whoami`.
+
 ## 1.0.0
 
 ### Major Changes

@@ -67,6 +67,33 @@ class LocalWorkTrackerTests(unittest.TestCase):
         self.assertEqual(whoami["actor_id"], "gaoxiaoyi")
         self.assertNotIn("executor_harness", whoami)
 
+    def test_identity_lookup_only_exposes_actor_id(self) -> None:
+        self.initialize("alice")
+        local = self.repo / ".waypoint" / "local.yaml"
+        with local.open("a") as stream:
+            stream.write('extra: "private-marker"\n')
+        self.assertEqual(json.loads(self.run_tracker("whoami").stdout), {"actor_id": "alice"})
+
+    def test_invalid_identity_is_rejected_without_echoing_values(self) -> None:
+        self.initialize()
+        local = self.repo / ".waypoint" / "local.yaml"
+        for value in ('"private-marker invalid"', 'null', '42', '"alice"\nactor_id: "bob"'):
+            with self.subTest(value=value):
+                local.write_text(f"actor_id: {value}\n")
+                for args in (("whoami",), ("list-features", "--mine"), ("check",)):
+                    result = self.run_tracker(*args, succeeds=False)
+                    self.assertEqual(result.returncode, 2)
+                    self.assertNotIn("private-marker", result.stdout + result.stderr)
+
+    def test_identity_lookup_rejects_redirected_local_file(self) -> None:
+        self.initialize()
+        local = self.repo / ".waypoint" / "local.yaml"
+        saved = local.rename(self.repo / "other.yaml")
+        local.symlink_to(saved)
+        self.run_tracker("whoami", succeeds=False)
+        self.run_tracker("set-actor", "--actor", "bob", succeeds=False)
+        self.assertNotIn("bob", saved.read_text())
+
     def test_owner_filter_returns_only_the_current_actors_features(self) -> None:
         self.initialize("alice")
         self.create_feature("alice-feature", "alice")

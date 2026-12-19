@@ -73,15 +73,7 @@ The deprecated directory contains no installable skills. It preserves replacemen
 | Optional Feature-centered docs scaffold | `docs-workflow-bootstrap` |
 | One read-only recommendation or authorized delivery loop | `waypoint-workflow` |
 
-Matt Pocock's skills own general clarification, implementation, test-first execution, review, and handoff:
-
-- `grilling` resolves intent;
-- `implement` executes a whole Feature or an explicitly assigned shared Task;
-- `tdd` and `code-review` support implementation quality;
-- `handoff` transfers work without copying durable artifacts;
-- `to-tickets` supplies the tracer-bullet planning method adapted by `task-planning`.
-
-Waypoint does not duplicate these protocols.
+The executor handles implementation, testing and review. See the [optional third-party skills](README.md#optional-third-party-skills) for examples.
 
 ## Optional Feature documentation
 

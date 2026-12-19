@@ -168,6 +168,17 @@ class RepositoryContractTests(unittest.TestCase):
                 )
                 self.assertEqual(expected, policy)
 
+    def test_skills_leave_companion_installation_to_users(self) -> None:
+        installer = re.compile(
+            r"\bskills(?:@\S+)?\s+(?:add|install)\b",
+            re.IGNORECASE,
+        )
+        for name, directory in SKILL_PATHS.items():
+            for path in [*directory.rglob("*.md"), directory / "agents/openai.yaml"]:
+                with self.subTest(skill=name, file=path.name):
+                    self.assertNotRegex(path.read_text(), installer)
+                    self.assertNotIn("mattpocock/skills", path.read_text())
+
     def test_templates_have_one_owner(self) -> None:
         found: dict[str, set[str]] = {}
         for name in sorted(ALL_SKILLS):
@@ -336,7 +347,7 @@ class RepositoryContractTests(unittest.TestCase):
         ):
             self.assertIn(phrase, design)
 
-    def test_task_planning_adapts_matt_and_stops_before_assignment(self) -> None:
+    def test_task_planning_stops_before_assignment(self) -> None:
         planning = (skill_dir("task-planning") / "SKILL.md").read_text(
             encoding="utf-8"
         )
@@ -344,7 +355,6 @@ class RepositoryContractTests(unittest.TestCase):
             skill_dir("task-planning") / "references" / "task-plan-template.md"
         ).read_text(encoding="utf-8")
         for phrase in (
-            "Matt Pocock's `to-tickets`",
             "tracer-bullet",
             "Audit interference",
             "Confirm before publishing",
@@ -368,7 +378,7 @@ class RepositoryContractTests(unittest.TestCase):
         for phrase in (
             "read-only navigator",
             "Recommend exactly one next skill",
-            "Matt Pocock's `implement`",
+            "authorized executor for implementation, testing and review",
             "Do not invoke the recommendation",
             "Authorized delivery",
             "repair within scope and recheck",
@@ -409,10 +419,14 @@ class RepositoryContractTests(unittest.TestCase):
 
     def test_default_installation_matches_in_both_languages(self) -> None:
         for doc in ("README.md", "README_CN.md"):
-            block = (ROOT / doc).read_text().split("```bash", 1)[1].split("```", 1)[0]
+            content = (ROOT / doc).read_text()
+            block = content.split("```bash", 1)[1].split("```", 1)[0]
+            self.assertNotIn("mattpocock/skills", block)
             self.assertEqual(re.findall(r"--skill ([a-z-]+)", block),
-                             ["goal-planning", "feature-spec", "feature-close",
-                              "implement", "tdd", "code-review"])
+                             ["goal-planning", "feature-spec", "feature-close"])
+            optional = re.findall(r"`npx skills add mattpocock/skills --skill ([a-z-]+)`", content)
+            self.assertCountEqual(optional, ["implement", "tdd", "code-review", "handoff",
+                                             "research", "grilling", "codebase-design", "to-tickets"])
 
     def test_feature_closeout_checks_acceptance_before_merge_and_cleanup(self) -> None:
         closing = (skill_dir("feature-close") / "SKILL.md").read_text(

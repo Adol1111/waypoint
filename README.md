@@ -35,7 +35,7 @@ flowchart TD
 
 1. Use [`goal-planning`](skills/waypoints/goal-planning/SKILL.md) to identify the problem and how to recognize success before choosing Features. Detail only the current one. A precise bug and regression condition can already define one Feature.
 2. Use [`feature-spec`](skills/waypoints/feature-spec/SKILL.md) to agree on outcome, scope, acceptance gates and sufficient evidence. Reuse the request or an existing issue when adequate.
-3. Give the whole Feature to [Matt Pocock's](https://github.com/mattpocock/skills) `implement` with `tdd` and `code-review`, or use another authorized executor. Respect host invocation restrictions and project commit rules.
+3. Give the whole Feature to the authorized executor for implementation, testing and review. Respect host invocation restrictions and project commit rules.
 4. Use [`feature-close`](skills/waypoints/feature-close/SKILL.md) to verify each gate. During authorized delivery, repair failures and recheck affected gates and regressions. Keep missing evidence pending and revisit the promise when the contract falls short. After acceptance, check the original goal before continuing, replanning or stopping.
 
 For example, a team wants faster human review without more critical misses. Samples can show that ordinary imports require no action and binding changes stay visible. Proving the speedup requires comparable human review times and missed-issue records. If this delivery only promises a trial version, the speedup stays open at goal level.
@@ -53,14 +53,28 @@ A Goal can span Milestones, and a Milestone can include Features from several Go
 
 ## Installation
 
-Use this set after the 1.0 release. For a local trial from the repository root, replace `Adol1111/waypoint` with `.` in the Waypoint commands.
+The core workflow uses three Waypoint skills. You can also install them individually. To try a local checkout, replace `Adol1111/waypoint` with `.` from the repository root.
 
 ```bash
 npx skills add Adol1111/waypoint --list
 npx skills add Adol1111/waypoint \
   --skill goal-planning --skill feature-spec --skill feature-close
-npx skills add mattpocock/skills --skill implement --skill tdd --skill code-review
 ```
+
+### Optional third-party skills
+
+Waypoint works without these extras from [mattpocock/skills](https://github.com/mattpocock/skills). Review the source and run only the commands you need, or keep using your own tools.
+
+| Purpose | Install individually |
+| --- | --- |
+| Implement a Feature from a spec | `npx skills add mattpocock/skills --skill implement` |
+| Test-driven development | `npx skills add mattpocock/skills --skill tdd` |
+| Code review | `npx skills add mattpocock/skills --skill code-review` |
+| Session handoff | `npx skills add mattpocock/skills --skill handoff` |
+| External research | `npx skills add mattpocock/skills --skill research` |
+| Challenge assumptions | `npx skills add mattpocock/skills --skill grilling` |
+| Module and interface design | `npx skills add mattpocock/skills --skill codebase-design` |
+| Split work into tickets (the basis for Waypoint’s Task planning method) | `npx skills add mattpocock/skills --skill to-tickets` |
 
 ## Optional skills
 
@@ -86,7 +100,7 @@ Refresh the active project or global copies, preserving local customizations. Ke
 - Explicitly invoke [`milestone-planning`](skills/waypoints/milestone-planning/SKILL.md) and [`task-planning`](skills/waypoints/task-planning/SKILL.md) for team scheduling and handoffs, or [`technical-design`](skills/waypoints/technical-design/SKILL.md) and [`implementation-plan`](skills/waypoints/implementation-plan/SKILL.md) for separate review of technical choices or recovery strategy.
 - Use [`domain-context`](skills/waypoints/domain-context/SKILL.md) for terms and architecture decisions. Matt's `handoff` can transfer assumptions, failed attempts, missing evidence and links to the original records.
 - Request [`docs-workflow-bootstrap`](skills/setup/docs-workflow-bootstrap/SKILL.md) only when a scaffold helps. Optional layouts include `docs/work/features/<feature>/` and `docs/work/milestones/<milestone>/features/<feature>/`. Keep a single authoritative acceptance checklist.
-- Keep an existing external tracker. Otherwise optionally invoke [`local-work-tracker`](skills/setup/local-work-tracker/SKILL.md) for Feature ownership and lifecycle. Task status stays in its original authority. See [collaboration details](ARCHITECTURE.md).
+- Keep an existing external tracker. Otherwise optionally invoke [`local-work-tracker`](skills/setup/local-work-tracker/SKILL.md) for Feature ownership and lifecycle. Task status stays in its original authority. Keep credentials out of `.waypoint/local.yaml`. The tracker’s `whoami` returns only the validated `actor_id`. See [collaboration details](ARCHITECTURE.md).
 
 ## Migration from the previous catalog
 

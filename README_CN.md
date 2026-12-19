@@ -35,7 +35,7 @@ flowchart TD
 
 1. 用 [`goal-planning`](skills/waypoints/goal-planning/SKILL.md) 说明谁遇到了什么困难、怎样算解决，再决定需要哪些 Feature。只细化当前项。明确的缺陷和回归条件可以直接构成一个 Feature。
 2. 用 [`feature-spec`](skills/waypoints/feature-spec/SKILL.md) 约定结果、范围、验收门禁和所需证据。可以直接复用请求或已有 issue。
-3. 把整个 Feature 交给 [Matt Pocock](https://github.com/mattpocock/skills) 的 `implement`，配合 `tdd`、`code-review`，或使用已获授权的其他执行方式。遵守宿主调用限制与项目提交规则。
+3. 把整个 Feature 交给已获授权的执行者实现、测试和审查。遵守宿主调用限制与项目提交规则。
 4. 用 [`feature-close`](skills/waypoints/feature-close/SKILL.md) 逐项查证。已授权交付时，修复失败项后复验相关门禁和回归。缺证据就保留待验证项，发现规格遗漏就重新核对承诺。通过后对照总目标，按需继续下一个 Feature、重新规划或结束。
 
 例如，目标是缩短人工审查时间且不增加重大漏报。样例能证明普通导入无需逐项处理、影响绑定的变化仍然可见。要证明提效，还需要真人在可比条件下完成审查的耗时与漏报记录。若本次只承诺可试用版本，提效仍留在总目标中。
@@ -53,14 +53,28 @@ flowchart TD
 
 ## 安装
 
-1.0 发布后推荐安装以下组合。开发时可在仓库根目录将 Waypoint 命令中的 `Adol1111/waypoint` 换成 `.` 试用本地版本。
+核心流程只需以下三个 Waypoint 技能。可以按需单独安装。要在仓库根目录试用本地版本，将 `Adol1111/waypoint` 换成 `.`。
 
 ```bash
 npx skills add Adol1111/waypoint --list
 npx skills add Adol1111/waypoint \
   --skill goal-planning --skill feature-spec --skill feature-close
-npx skills add mattpocock/skills --skill implement --skill tdd --skill code-review
 ```
+
+### 可选的第三方技能
+
+Waypoint 可以独立使用。以下技能来自 [mattpocock/skills](https://github.com/mattpocock/skills)。安装前请核对来源，只运行需要的那一行。也可以直接使用现有工具。
+
+| 用途 | 单独安装 |
+| --- | --- |
+| 按规格实现 Feature | `npx skills add mattpocock/skills --skill implement` |
+| 测试驱动开发 | `npx skills add mattpocock/skills --skill tdd` |
+| 代码审查 | `npx skills add mattpocock/skills --skill code-review` |
+| 跨会话交接 | `npx skills add mattpocock/skills --skill handoff` |
+| 外部资料调研 | `npx skills add mattpocock/skills --skill research` |
+| 质询需求和假设 | `npx skills add mattpocock/skills --skill grilling` |
+| 模块与接口设计 | `npx skills add mattpocock/skills --skill codebase-design` |
+| 拆分独立工单，Waypoint 的任务拆分方法参考了这个技能 | `npx skills add mattpocock/skills --skill to-tickets` |
 
 ## 按需选用
 
@@ -86,7 +100,7 @@ npx skills add Adol1111/waypoint --skill waypoint-workflow
 - 团队需要排期和分工时选用 [`milestone-planning`](skills/waypoints/milestone-planning/SKILL.md)、[`task-planning`](skills/waypoints/task-planning/SKILL.md)。需要单独评审技术决策或恢复策略时选用 [`technical-design`](skills/waypoints/technical-design/SKILL.md)、[`implementation-plan`](skills/waypoints/implementation-plan/SKILL.md)。这些技能改为显式调用。
 - 用 [`domain-context`](skills/waypoints/domain-context/SKILL.md) 维护术语和架构决策。跨窗口可用 Matt 的 `handoff` 传递关键假设、失败尝试、缺失证据和原记录链接。
 - 仅在明确需要时用 [`docs-workflow-bootstrap`](skills/setup/docs-workflow-bootstrap/SKILL.md) 初始化文档。可选路径为 `docs/work/features/<feature>/` 或 `docs/work/milestones/<milestone>/features/<feature>/`。同一份验收清单只维护一处。
-- 已有外部 tracker 时沿用它。否则可显式启用 [`local-work-tracker`](skills/setup/local-work-tracker/SKILL.md) 管理 Feature 负责人和状态。Task 状态留在原有权威记录中。详见[协作约定](ARCHITECTURE.md)。
+- 已有外部 tracker 时沿用它。否则可显式启用 [`local-work-tracker`](skills/setup/local-work-tracker/SKILL.md) 管理 Feature 负责人和状态。Task 状态留在原有权威记录中。请勿在 `.waypoint/local.yaml` 中保存凭据。Tracker 的 `whoami` 只返回校验通过的 `actor_id`。详见[协作约定](ARCHITECTURE.md)。
 
 ## 从旧目录迁移
 

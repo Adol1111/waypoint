@@ -13,4 +13,6 @@ Compare the proposal with today's approach and the simplest credible alternative
 
 Pick one assumption that could reverse the decision. Before testing, say what observation would support it, what would overturn it, and what must not regress. Choose the cheapest reversible check capable of distinguishing those outcomes. A worked example can illustrate a concept, a prototype can demonstrate interaction, and claims about human improvement need comparable human observations.
 
-Recommend proceeding with the smallest supported outcome, changing direction, waiting for specific evidence, or stopping. State what would change the recommendation. Carry forward the baseline, decisive observation or gap, and quality constraints in the reply or existing record. Stopping can leave zero features. A recommendation grants no implementation authority.
+**Leave a decision the next session can use.** Recommend proceeding, changing direction, waiting for evidence or stopping. Name the smallest worthwhile next move and explain why, relative to the current approach. State what the user chose, if anything, separately from your recommendation. A choice does not prove the expected benefit. Include the goal, baseline, evidence or gap, what could reverse the decision and what to defer. If a check remains, name it and what must not regress.
+
+For discussion alone, leave that conclusion in the reply. When authorized to record it, update the existing decision in place where possible. Stopping can leave zero Features. A recommendation grants no implementation authority.

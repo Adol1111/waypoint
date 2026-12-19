@@ -80,6 +80,8 @@ Waypoint 可以独立使用。以下技能来自 [mattpocock/skills](https://git
 
 当用户用参考产品描述尚不清晰的需求、反复修改仍不满意，或希望判断是否值得投入时，可试用 [`product-discovery`](skills/waypoints/product-discovery/SKILL.md)。对比现状与更简单的替代方案，允许结论为停止开发。已验证的方案和明确修复直接跳过探索。
 
+**从探索接着规划。** `product-discovery` 在讨论结束时说明推荐方向、用户已选的方案、仍待验证的收益和暂缓事项。只讨论时在回复里总结，获准记录时优先更新原记录。换窗口后，把这段结论和已有计划交给 `goal-planning`。它会逐项说明哪些 Feature 沿用、调整或暂缓，保留历史验收，只为缺失的独立成果新增 Feature。两个技能也可以单独使用。
+
 显式调用 [`waypoint-workflow`](skills/workflows/waypoint-workflow/SKILL.md) 时，问路只得到一个建议，要求完整交付时才在授权范围内循环。讨论和规划本身不授权编码。普通验收不会追问 Git 操作。合并、删除分支或工作树、丢弃工作均需分别确认具体目标。
 
 ```bash

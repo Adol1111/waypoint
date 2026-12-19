@@ -1,0 +1,1 @@
+Use product-discovery. Discuss only. Shift leads currently read a full incident timeline. They miss unresolved incidents. I choose a short list of unresolved incidents for the next trial over a new analytics dashboard. The mockup looked clearer to its designer. We need fewer omissions without increasing handoff time.

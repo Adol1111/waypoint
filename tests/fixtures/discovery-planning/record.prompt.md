@@ -1,0 +1,1 @@
+Use product-discovery. Update the existing decision in decisions.md only. It says “Compare manual triage and automatic routing. Keep the existing escalation path.” We chose manual triage for a trial after a simulation missed urgent cases. No real queue has been observed.

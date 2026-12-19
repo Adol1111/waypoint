@@ -1,0 +1,1 @@
+Use goal-planning. Our chosen direction was to preload all attachments to improve offline reading within the network budget. A new metered connection policy now prohibits background downloads. Previously accepted manual downloads still work.

@@ -1,0 +1,1 @@
+Leave a self-contained reply. Explain the recommendation against the timeline, preserve the user’s choice and defer the dashboard. The designer’s impression proves no benefit. Identify a comparable trial, a result that would reverse the choice and the time constraint. No edits, experiments or implementation.

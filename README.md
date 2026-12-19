@@ -80,6 +80,8 @@ Waypoint works without these extras from [mattpocock/skills](https://github.com/
 
 Try [`product-discovery`](skills/waypoints/product-discovery/SKILL.md) when a reference product masks an unclear need, repeated changes leave the same difficulty, or someone asks whether the idea merits investment. Compare the baseline with simpler options, including stopping. Skip discovery for validated decisions and precise fixes.
 
+**From discovery to planning.** `product-discovery` closes with a recommendation, what the user chose, benefits still to test and what to defer. Discussion ends with a reply. When authorized to record the decision, update the existing record first. In a fresh session, give that conclusion and the current plan to `goal-planning`. It explains which Features to keep, revise or defer, preserves past acceptance and adds only missing independent outcomes. Either skill works alone.
+
 Invoke [`waypoint-workflow`](skills/workflows/waypoint-workflow/SKILL.md) explicitly. Asking for directions gets one read-only recommendation. Requesting delivery runs the loop within the authorized scope. Discussion and planning alone grant no coding permission. Ordinary audits skip Git prompts. Confirm each merge, branch or worktree deletion and discard separately with exact targets.
 
 ```bash

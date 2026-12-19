@@ -1,0 +1,1 @@
+Identify the changed constraint and revisit only the affected assumption. Preserve manual download acceptance. Consider an alternative within the policy and identify what needs verification. No automatic rollout.

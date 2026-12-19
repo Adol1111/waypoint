@@ -1,0 +1,1 @@
+Use goal-planning. Plan only. The goal is to restore a saved draft after reopening. F7 already restores it. Its existing checks cover the current version on all supported platforms and meet the stated exit criteria.

@@ -79,7 +79,3 @@ Finish after the material choices are reviewable. Design approval authorizes thi
 ## Durable decision boundaries
 
 Keep Feature- or Task-level implementation choices in the technical design even when they may later qualify for an ADR. If a choice is hard to reverse, surprising without context, and based on genuine alternatives, surface it as an ADR candidate without making an ADR or another skill a prerequisite.
-
-## Companion skills
-
-Use `codebase-design` for module, interface, and seam reasoning, `research` for external technical constraints, and `grilling` when the user requests a challenge to unresolved choices. These companions come from [mattpocock/skills](https://github.com/mattpocock/skills) and can be installed with `npx skills add mattpocock/skills --skill <name>`. They are optional and do not own the design artifact.

@@ -44,7 +44,7 @@ python3 <script> list-features --owner <actor> --active-only
 
 Feature records contain the stable ID, owner, optional Milestone grouping, document path, Feature status, completion evidence, and revision. They contain no child Task records, assignees, executors, branches, MRs, blockers, or Task status.
 
-When a target is omitted, resolve the actor from explicit request or `.waypoint/local.yaml`, then filter active Feature records by `owner`. Continue only when exactly one candidate matches. Ask when none or several match. Never fall through to another actor's Feature, a ready queue head, recent edits, Git history, or branch naming. Once the Feature is selected, use its own `feature.md`, `feature.yml`, Task plan, or external tracker for any Task detail.
+When a target is omitted, use the explicit actor or run `python3 <script> whoami` to retrieve only the validated `actor_id` from `.waypoint/local.yaml`. Filter active Feature records by `owner`. Continue only when exactly one candidate matches. Ask when none or several match. Never fall through to another actor's Feature, a ready queue head, recent edits, Git history, or branch naming. Once the Feature is selected, use its own `feature.md`, `feature.yml`, Task plan, or external tracker for any Task detail.
 
 ## Update Feature state
 

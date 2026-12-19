@@ -5,7 +5,7 @@ description: On explicit request, adapt one explicitly targeted or unambiguously
 
 # Task Planning
 
-Apply Matt Pocock's `to-tickets` tracer-bullet principles to Waypoint's Feature-owned, repository-readable collaboration model.
+Split a Feature into independently verifiable Tasks with clear ownership and dependencies.
 
 ## Establish readiness
 
@@ -66,7 +66,3 @@ Follow an existing tracker and repository convention. Otherwise use [references/
 - Preserve completed Tasks and stable contracts while replanning. Only the Feature owner may confirm graph or shared-contract changes.
 
 Report ready, blocked, safely parallel, and still-unassigned Tasks, then stop. Never assign yourself a Task, invoke implementation, edit production code, or treat planning approval, `ok`, `continue`, or automatic tool approval as execution authorization.
-
-## Companion skills
-
-Use Matt Pocock's `grilling` when the user requests a challenge to intent, `codebase-design` for seam reasoning, `to-tickets` as the source methodology, and `handoff` when a confirmed Task moves to another harness. Install only the needed companion with `npx skills add mattpocock/skills --skill <name>`.

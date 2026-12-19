@@ -40,7 +40,7 @@ def repository_root(explicit: str | None) -> Path:
     return root
 
 
-def parse_flat_yaml(path: Path) -> dict[str, object]:
+def parse_flat_yaml(path: Path, *, only: str | None = None) -> dict[str, object]:
     if not path.exists():
         raise TrackerError(f"missing record: {path}")
     result: dict[str, object] = {}
@@ -49,10 +49,13 @@ def parse_flat_yaml(path: Path) -> dict[str, object]:
         if not line or line.startswith("#"):
             continue
         key, separator, value = line.partition(":")
-        if not separator or not key.strip() or not value.strip():
+        key = key.strip()
+        if only is not None and key != only:
+            continue
+        if key in result or not separator or not key or not value.strip():
             raise TrackerError(f"invalid local tracker YAML at {path}:{number}")
         try:
-            result[key.strip()] = json.loads(value.strip())
+            result[key] = json.loads(value.strip())
         except json.JSONDecodeError as error:
             raise TrackerError(f"invalid scalar at {path}:{number}: {error}") from error
     return result
@@ -75,7 +78,10 @@ def config_path(root: Path) -> Path:
 
 
 def local_path(root: Path) -> Path:
-    return root / ".waypoint" / "local.yaml"
+    path = root / ".waypoint" / "local.yaml"
+    if path.parent.is_symlink() or path.is_symlink():
+        raise TrackerError("local identity must not use symbolic links")
+    return path
 
 
 def feature_record_path(root: Path, feature_id: str) -> Path:
@@ -150,8 +156,7 @@ def command_init(args: argparse.Namespace, root: Path) -> None:
 
 def command_whoami(args: argparse.Namespace, root: Path) -> None:
     require_initialized(root)
-    values = parse_flat_yaml(local_path(root))
-    print(json.dumps(values, ensure_ascii=False, indent=2))
+    print(json.dumps({"actor_id": current_actor(root)}))
 
 
 def update_local(root: Path, updates: dict[str, object]) -> None:
@@ -201,7 +206,10 @@ def load_features(root: Path) -> list[dict[str, object]]:
 
 
 def current_actor(root: Path) -> str:
-    return validate_id(str(parse_flat_yaml(local_path(root)).get("actor_id", "")), "actor ID")
+    actor = parse_flat_yaml(local_path(root), only="actor_id").get("actor_id")
+    if not isinstance(actor, str) or not VALID_ID.fullmatch(actor):
+        raise TrackerError("missing or invalid local actor ID")
+    return actor
 
 
 def command_list_features(args: argparse.Namespace, root: Path) -> None:
@@ -392,10 +400,9 @@ def command_render(args: argparse.Namespace, root: Path) -> None:
 
 def command_check(args: argparse.Namespace, root: Path) -> None:
     require_initialized(root)
-    local = parse_flat_yaml(local_path(root))
     errors: list[str] = []
     try:
-        validate_id(str(local.get("actor_id", "")), "actor ID")
+        current_actor(root)
     except TrackerError as error:
         errors.append(str(error))
     ignore_lines = (root / ".gitignore").read_text(encoding="utf-8").splitlines()

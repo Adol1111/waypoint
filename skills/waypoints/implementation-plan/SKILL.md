@@ -42,7 +42,3 @@ Use [references/plan-template.md](references/plan-template.md) only when no loca
 Planning is complete when another session can execute every meaningful slice in order, recognize its stable state, contain or roll back material failure, and verify the integrated result without reconstructing strategy from chat.
 
 Finish after publishing the plan. Approval of an implementation plan authorizes the plan artifact only and never authorizes code changes or invocation of an execution skill.
-
-## Companion skills
-
-Use `research` for unfamiliar migration constraints, `tdd` for test-first execution when useful, `code-review` for an independent risk review, and `handoff` when another collaborator will execute the plan. These companions come from [mattpocock/skills](https://github.com/mattpocock/skills) and can be installed with `npx skills add mattpocock/skills --skill <name>`.

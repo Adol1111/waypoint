@@ -36,7 +36,3 @@ Create an ADR only when all three conditions hold:
 If any condition fails, record a short rationale in the task, spec, code comment, or existing design note instead. Never inflate a routine choice into an ADR.
 
 For a qualifying ADR, record context, decision, material alternatives, consequences, and status. Describe durable constraints and rationale, not a chronological chat transcript. Use [references/adr-template.md](references/adr-template.md) only when the repository has no ADR format.
-
-## Companion skills
-
-Use an installed `research` skill when external evidence is material. Use `grilling` when the user requests a challenge to terminology or decision tradeoffs. These companion names refer to [mattpocock/skills](https://github.com/mattpocock/skills); install one with `npx skills add mattpocock/skills --skill <name>`. Do not reproduce those protocols here.

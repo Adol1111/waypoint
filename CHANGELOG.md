@@ -1,5 +1,11 @@
 # waypoint-skills
 
+## 1.0.2
+
+### Patch Changes
+
+- [#32](https://github.com/Adol1111/waypoint/pull/32) [`cf1c95a`](https://github.com/Adol1111/waypoint/commit/cf1c95a43f0c9465819d6eeb58f67e05f2ad445c) Thanks [@Adol1111](https://github.com/Adol1111)! - Distinguish chosen directions from unverified benefits in product discovery. When replanning, reuse existing Features, explain scope changes and deferrals, preserve past acceptance and prioritize missing evidence before adding work.
+
 ## 1.0.1
 
 ### Patch Changes
